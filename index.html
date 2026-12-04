@@ -31,11 +31,13 @@ button {
 li {
   margin: 12px;
   text-align: right;
-  cursor: pointer;
 }
 .done {
   text-decoration: line-through;
   color: gray;
+}
+.delete {
+  background: #dc2626;
 }
 </style>
 </head>
@@ -49,24 +51,55 @@ li {
 </div>
 
 <script>
+let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
+
+function saveTasks() {
+  localStorage.setItem("myTasks", JSON.stringify(tasks));
+}
+
+function showTasks() {
+  const list = document.getElementById("tasks");
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    span.textContent = task.text;
+    if (task.done) span.classList.add("done");
+
+    span.onclick = function() {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+      showTasks();
+    };
+
+    const btn = document.createElement("button");
+    btn.textContent = "حذف";
+    btn.className = "delete";
+    btn.onclick = function() {
+      tasks.splice(index, 1);
+      saveTasks();
+      showTasks();
+    };
+
+    li.appendChild(span);
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+}
+
 function addTask() {
   const input = document.getElementById("task");
   if (input.value.trim() === "") return;
 
-  const li = document.createElement("li");
-  li.textContent = input.value;
-
-  li.onclick = function() {
-    li.classList.toggle("done");
-  };
-
-  li.ondblclick = function() {
-    li.remove();
-  };
-
-  document.getElementById("tasks").appendChild(li);
+  tasks.push({ text: input.value.trim(), done: false });
+  saveTasks();
+  showTasks();
   input.value = "";
 }
+
+showTasks();
 </script>
 </body>
 </html>

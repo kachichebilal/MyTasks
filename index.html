@@ -21,115 +21,118 @@ body {
   border-radius: 22px;
   box-shadow: 0 15px 40px #0003;
 }
+.top { display:flex; justify-content:space-between; align-items:center; }
 h1 { color: #1e40af; margin-bottom: 5px; }
 .subtitle { color: #64748b; }
-.stats {
-  display: flex;
-  gap: 10px;
-  margin: 22px 0;
-}
+.stats { display:flex; gap:10px; margin:22px 0; }
 .stat {
-  flex: 1;
-  background: #eff6ff;
-  padding: 14px 5px;
-  border-radius: 13px;
-  text-align: center;
+  flex:1; background:#eff6ff; padding:14px 5px;
+  border-radius:13px; text-align:center;
 }
-.stat strong {
-  display: block;
-  font-size: 24px;
-  color: #1d4ed8;
-}
-.stat span { font-size: 13px; color: #64748b; }
-.entry {
-  display: flex;
-  gap: 8px;
-}
+.stat strong { display:block; font-size:24px; color:#1d4ed8; }
+.stat span { font-size:13px; color:#64748b; }
+.entry { display:flex; gap:8px; }
 input {
-  min-width: 0;
-  flex: 1;
-  padding: 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  font-size: 15px;
+  min-width:0; flex:1; padding:14px;
+  border:1px solid #cbd5e1; border-radius:10px; font-size:15px;
 }
 button {
-  border: none;
-  border-radius: 10px;
-  padding: 12px 15px;
-  background: #2563eb;
-  color: white;
-  font-size: 14px;
-  cursor: pointer;
+  border:none; border-radius:10px; padding:12px 15px;
+  background:#2563eb; color:white; font-size:14px; cursor:pointer;
 }
-ul { list-style: none; padding: 0; }
+ul { list-style:none; padding:0; }
 li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px;
-  margin-top: 10px;
-  background: #f8fafc;
-  border-radius: 12px;
+  display:flex; align-items:center; gap:8px;
+  padding:13px; margin-top:10px; background:#f8fafc;
+  border-radius:12px;
 }
-.task-text {
-  flex: 1;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-.done {
-  text-decoration: line-through;
-  color: #94a3b8;
-}
-.delete { background: #dc2626; }
-.empty { color: #94a3b8; text-align: center; padding: 20px; }
-footer {
-  text-align: center;
-  color: #94a3b8;
-  font-size: 12px;
-  margin-top: 25px;
-}
+.task-text { flex:1; overflow-wrap:anywhere; cursor:pointer; }
+.done { text-decoration:line-through; color:#94a3b8; }
+.delete { background:#dc2626; }
+.empty { color:#94a3b8; text-align:center; padding:20px; }
+footer { text-align:center; color:#94a3b8; font-size:12px; margin-top:25px; }
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>MyTasks 🚀</h1>
-  <p class="subtitle">نظّم يومك وحقق أهدافك</p>
+  <div class="top">
+    <h1>MyTasks 🚀</h1>
+    <button onclick="changeLanguage()" id="langBtn">English</button>
+  </div>
+
+  <p class="subtitle" id="subtitle">نظّم يومك وحقق أهدافك</p>
 
   <div class="stats">
-    <div class="stat"><strong id="total">0</strong><span>كل المهام</span></div>
-    <div class="stat"><strong id="completed">0</strong><span>مكتملة</span></div>
-    <div class="stat"><strong id="remaining">0</strong><span>متبقية</span></div>
+    <div class="stat"><strong id="total">0</strong><span id="totalLabel">كل المهام</span></div>
+    <div class="stat"><strong id="completed">0</strong><span id="completedLabel">مكتملة</span></div>
+    <div class="stat"><strong id="remaining">0</strong><span id="remainingLabel">متبقية</span></div>
   </div>
 
   <div class="entry">
     <input id="task" placeholder="ما المهمة الجديدة؟">
-    <button onclick="addTask()">+ إضافة</button>
+    <button onclick="addTask()" id="addBtn">+ إضافة</button>
   </div>
 
   <ul id="tasks"></ul>
-  <footer>MyTasks © 2026 — أنجز أكثر كل يوم ✨</footer>
+  <footer id="footer">MyTasks © 2026 — أنجز أكثر كل يوم ✨</footer>
 </div>
 
 <script>
 let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
+let language = localStorage.getItem("myLanguage") || "ar";
+
+const translations = {
+  ar: {
+    subtitle:"نظّم يومك وحقق أهدافك",
+    total:"كل المهام", completed:"مكتملة", remaining:"متبقية",
+    placeholder:"ما المهمة الجديدة؟", add:"+ إضافة",
+    delete:"حذف", empty:"لا توجد مهام بعد. أضف مهمتك الأولى!",
+    footer:"MyTasks © 2026 — أنجز أكثر كل يوم ✨",
+    lang:"English"
+  },
+  en: {
+    subtitle:"Organize your day and reach your goals",
+    total:"All tasks", completed:"Completed", remaining:"Remaining",
+    placeholder:"What's your new task?", add:"+ Add",
+    delete:"Delete", empty:"No tasks yet. Add your first task!",
+    footer:"MyTasks © 2026 — Get more done every day ✨",
+    lang:"العربية"
+  }
+};
 
 function saveTasks() {
   localStorage.setItem("myTasks", JSON.stringify(tasks));
 }
 
+function changeLanguage() {
+  language = language === "ar" ? "en" : "ar";
+  localStorage.setItem("myLanguage", language);
+  showTasks();
+}
+
 function showTasks() {
+  const t = translations[language];
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("totalLabel").textContent = t.total;
+  document.getElementById("completedLabel").textContent = t.completed;
+  document.getElementById("remainingLabel").textContent = t.remaining;
+  document.getElementById("task").placeholder = t.placeholder;
+  document.getElementById("addBtn").textContent = t.add;
+  document.getElementById("langBtn").textContent = t.lang;
+  document.getElementById("footer").textContent = t.footer;
+
   const list = document.getElementById("tasks");
   list.innerHTML = "";
 
   document.getElementById("total").textContent = tasks.length;
-  document.getElementById("completed").textContent =
-    tasks.filter(t => t.done).length;
-  document.getElementById("remaining").textContent =
-    tasks.filter(t => !t.done).length;
+  document.getElementById("completed").textContent = tasks.filter(x => x.done).length;
+  document.getElementById("remaining").textContent = tasks.filter(x => !x.done).length;
 
   if (tasks.length === 0) {
-    list.innerHTML = '<p class="empty">لا توجد مهام بعد. أضف مهمتك الأولى!</p>';
+    list.innerHTML = '<p class="empty">' + t.empty + '</p>';
     return;
   }
 
@@ -146,7 +149,7 @@ function showTasks() {
     };
 
     const btn = document.createElement("button");
-    btn.textContent = "حذف";
+    btn.textContent = t.delete;
     btn.className = "delete";
     btn.onclick = () => {
       tasks.splice(index, 1);
@@ -162,8 +165,7 @@ function showTasks() {
 function addTask() {
   const input = document.getElementById("task");
   if (!input.value.trim()) return;
-
-  tasks.push({ text: input.value.trim(), done: false });
+  tasks.push({text:input.value.trim(), done:false});
   saveTasks();
   showTasks();
   input.value = "";

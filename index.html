@@ -2,23 +2,67 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MyTasks</title>
-  <style>
-    body {
-      font-family: Arial;
-      text-align: center;
-      background: #f0f2f5;
-      padding: 40px;
-    }
-    h1 {
-      color: #2563eb;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyTasks</title>
+<style>
+body {
+  font-family: Arial;
+  background: #f0f2f5;
+  text-align: center;
+  padding: 25px;
+}
+.app {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 400px;
+  margin: auto;
+}
+input, button {
+  padding: 12px;
+  margin: 5px;
+  border-radius: 8px;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+}
+li {
+  margin: 12px;
+  text-align: right;
+}
+.done {
+  text-decoration: line-through;
+  color: gray;
+}
+</style>
 </head>
 <body>
-  <h1>مرحبا بك في MyTasks 🚀</h1>
-  <p>أول مشروع Open Source الخاص بي!</p>
+<div class="app">
+<h1>MyTasks 🚀</h1>
+<p>نظّم مهامك بسهولة</p>
+<input id="task" placeholder="اكتب مهمة جديدة">
+<button onclick="addTask()">إضافة</button>
+<ul id="tasks"></ul>
+</div>
+
+<script>
+function addTask() {
+  const input = document.getElementById("task");
+  if (input.value.trim() === "") return;
+
+  const li = document.createElement("li");
+  li.textContent = input.value;
+
+  li.onclick = function() {
+    li.classList.toggle("done");
+  };
+
+  document.getElementById("tasks").appendChild(li);
+  input.value = "";
+}
+</script>
 </body>
 </html>

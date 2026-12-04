@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -32,6 +31,7 @@ button {
 li {
   margin: 12px;
   text-align: right;
+  cursor: pointer;
 }
 .done {
   text-decoration: line-through;
@@ -41,38 +41,13 @@ li {
 </head>
 <body>
 <div class="app">
-<h1>MyTasks 🚀</h1>
-<p>نظّم مهامك بسهولة</p>
-<input id="task" placeholder="اكتب مهمة جديدة">
-<button onclick="addTask()">إضافة</button>
-<ul id="tasks"></ul>
+  <h1>MyTasks 🚀</h1>
+  <p>نظّم مهامك بسهولة</p>
+  <input id="task" placeholder="اكتب مهمة جديدة">
+  <button onclick="addTask()">إضافة</button>
+  <ul id="tasks"></ul>
 </div>
-function saveTasks() {
-  const tasks = [];
-  document.querySelectorAll("#tasks li").forEach(li => {
-    tasks.push({
-      text: li.textContent,
-      done: li.classList.contains("done")
-    });
-  });
-  localStorage.setItem("myTasks", JSON.stringify(tasks));
-}
 
-function loadTasks() {
-  const tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
-  tasks.forEach(task => {
-    const li = document.createElement("li");
-    li.textContent = task.text;
-    if (task.done) li.classList.add("done");
-    li.onclick = function() {
-      li.classList.toggle("done");
-      saveTasks();
-    };
-    document.getElementById("tasks").appendChild(li);
-  });
-}
-
-loadTasks();
 <script>
 function addTask() {
   const input = document.getElementById("task");
@@ -85,8 +60,11 @@ function addTask() {
     li.classList.toggle("done");
   };
 
+  li.ondblclick = function() {
+    li.remove();
+  };
+
   document.getElementById("tasks").appendChild(li);
-  Savetasks();
   input.value = "";
 }
 </script>

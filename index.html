@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MyTasks</title>
+<title>MyTasks PRO</title>
 <style>
 body {
   font-family: Arial;
@@ -14,77 +14,114 @@ body {
   padding: 25px;
 }
 .container {
-  max-width: 450px;
+  max-width: 500px;
   margin: auto;
 }
+h1 { color: #20d6a0; }
 input {
-  padding: 12px;
+  padding: 13px;
   width: 65%;
-  border-radius: 8px;
   border: none;
+  border-radius: 9px;
 }
 button {
-  padding: 12px;
+  padding: 11px;
   border: none;
   border-radius: 8px;
-  background: #16a085;
-  color: white;
+  margin: 3px;
+  cursor: pointer;
 }
+.add { background: #16a085; color: white; }
+.done { background: #2980b9; color: white; }
+.edit { background: #f39c12; color: white; }
+.delete { background: #e74c3c; color: white; }
 li {
   background: #263449;
   padding: 12px;
-  margin: 10px;
-  border-radius: 8px;
+  margin: 12px 0;
+  border-radius: 10px;
   list-style: none;
-  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.completed {
+  text-decoration: line-through;
+  opacity: .5;
 }
 </style>
 </head>
 <body>
 <div class="container">
-<h1>🚀 MyTasks</h1>
-<p>نظّم مهامك واحفظها تلقائياً</p>
+<h1>🚀 MyTasks PRO</h1>
+<p>نظّم يومك وحقق أهدافك</p>
 <input id="taskInput" placeholder="اكتب مهمتك هنا">
-<button onclick="addTask()">إضافة</button>
+<button class="add" onclick="addTask()">إضافة +</button>
 <ul id="taskList"></ul>
 </div>
-
 <script>
 let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
 
-function saveTasks() {
-  localStorage.setItem("myTasks", JSON.stringify(tasks));
+function save() {
+ localStorage.setItem("myTasks", JSON.stringify(tasks));
 }
 
-function displayTasks() {
-  const list = document.getElementById("taskList");
-  list.innerHTML = "";
+function render() {
+ const list = document.getElementById("taskList");
+ list.innerHTML = "";
 
-  tasks.forEach((task, index) => {
-    const li = document.createElement("li");
-    li.textContent = "✅ " + task;
-    li.onclick = function() {
-      tasks.splice(index, 1);
-      saveTasks();
-      displayTasks();
-    };
-    list.appendChild(li);
-  });
+ tasks.forEach((task, index) => {
+  const li = document.createElement("li");
+  const name = document.createElement("span");
+  name.textContent = task.text;
+  if (task.done) name.className = "completed";
+
+  const actions = document.createElement("div");
+
+  const done = document.createElement("button");
+  done.className = "done";
+  done.textContent = "✓";
+  done.onclick = () => {
+   tasks[index].done = !tasks[index].done;
+   save(); render();
+  };
+
+  const edit = document.createElement("button");
+  edit.className = "edit";
+  edit.textContent = "✏️";
+  edit.onclick = () => {
+   const value = prompt("عدّل المهمة:", task.text);
+   if (value && value.trim()) {
+    tasks[index].text = value.trim();
+    save(); render();
+   }
+  };
+
+  const del = document.createElement("button");
+  del.className = "delete";
+  del.textContent = "🗑️";
+  del.onclick = () => {
+   tasks.splice(index, 1);
+   save(); render();
+  };
+
+  actions.append(done, edit, del);
+  li.append(name, actions);
+  list.appendChild(li);
+ });
 }
 
 function addTask() {
-  const input = document.getElementById("taskInput");
-  if (input.value.trim() === "") return;
-
-  tasks.push(input.value.trim());
-  saveTasks();
-  displayTasks();
-  input.value = "";
+ const input = document.getElementById("taskInput");
+ if (!input.value.trim()) return;
+ tasks.push({text: input.value.trim(), done: false});
+ input.value = "";
+ save(); render();
 }
 
-displayTasks();
+render();
 </script>
 </body>
 </html>
-
-
